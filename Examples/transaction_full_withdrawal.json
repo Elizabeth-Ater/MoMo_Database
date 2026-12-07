@@ -1,0 +1,66 @@
+{
+  "transaction_id": 9,
+  "mtn_tx_ref": "14098463509",
+  "amount": 20000.0,
+  "fee": 350.0,
+  "balance_after": 6400.0,
+  "currency": "RWF",
+  "transaction_datetime": "2024-05-26T02:10:27",
+  "token": null,
+  "status": "completed",
+  "category": {
+    "category_id": 7,
+    "category_name": "agent_withdrawal",
+    "direction": "out",
+    "description": "Cash withdrawal through an agent"
+  },
+  "participants": [
+    {
+      "participant_id": 17,
+      "role": "sender",
+      "user": {
+        "user_id": 1,
+        "full_name": "Account Owner",
+        "phone_number": null,
+        "merchant_code": null,
+        "account_number": "36521838",
+        "user_type": "person",
+        "is_account_owner": true,
+        "created_at": "2024-05-10T16:30:00"
+      }
+    },
+    {
+      "participant_id": 18,
+      "role": "agent",
+      "user": {
+        "user_id": 6,
+        "full_name": "Agent Sophia",
+        "phone_number": "250790777777",
+        "merchant_code": null,
+        "account_number": null,
+        "user_type": "agent",
+        "is_account_owner": false,
+        "created_at": "2024-05-10T16:30:00"
+      }
+    }
+  ],
+  "sms": {
+    "sms_id": 9,
+    "body": "You Account Owner (*********036) have via agent: Agent Sophia (250790777777), withdrawn 20000 RWF from your mobile money account: 36521838 at 2024-05-26 02:10:27 and you can now collect your money in cash. Your new balance: 6400 RWF. Fee paid: 350 RWF. Message from agent: 1. Financial Transaction Id: 14098463509.",
+    "sms_date": "2024-05-26T02:10:34",
+    "date_sent": "2024-05-26T02:10:27",
+    "service_center": "+250788110381",
+    "message_type": "agent_withdrawal",
+    "parse_status": "parsed"
+  },
+  "reversed_transaction": null,
+  "logs": [
+    {
+      "log_id": 4,
+      "event_type": "AGENT_WITHDRAWAL",
+      "log_level": "INFO",
+      "message": "Withdrawal through Agent Sophia parsed with fee 350 RWF",
+      "created_at": "2024-11-01T10:00:00"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "user_id": 2,
+  "full_name": "Jane Smith",
+  "phone_number": "*********013",
+  "merchant_code": null,
+  "account_number": null,
+  "user_type": "person",
+  "is_account_owner": false,
+  "created_at": "2024-05-10T16:30:00"
+}
