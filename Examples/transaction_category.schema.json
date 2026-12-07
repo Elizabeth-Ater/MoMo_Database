@@ -1,0 +1,38 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "transaction_category.schema.json",
+  "title": "Transaction category",
+  "description": "Row of the transaction_categories table",
+  "type": "object",
+  "required": [
+    "category_id",
+    "category_name",
+    "direction"
+  ],
+  "properties": {
+    "category_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "category_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "direction": {
+      "enum": [
+        "in",
+        "out"
+      ]
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    }
+  },
+  "additionalProperties": false
+}
