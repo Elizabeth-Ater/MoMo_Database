@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "transaction_full.schema.json",
+  "title": "Full transaction",
+  "type": "object",
+  "required": [
+    "transaction_id",
+    "amount",
+    "fee",
+    "currency",
+    "transaction_datetime",
+    "status",
+    "category",
+    "participants",
+    "sms"
+  ],
+  "properties": {
+    "transaction_id": {
+      "type": "integer"
+    },
+    "mtn_tx_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "amount": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "fee": {
+      "type": "number",
+      "minimum": 0
+    },
+    "balance_after": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "transaction_datetime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+    },
+    "token": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "failed",
+        "reversed"
+      ]
+    },
+    "category": {
+      "type": "object",
+      "required": [
+        "category_id",
+        "category_name",
+        "direction"
+      ],
+      "properties": {
+        "category_id": {
+          "type": "integer"
+        },
+        "category_name": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "in",
+            "out"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "participant_id",
+          "role",
+          "user"
+        ],
+        "properties": {
+          "participant_id": {
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "sender",
+              "receiver",
+              "agent",
+              "merchant",
+              "bank"
+            ]
+          },
+          "user": {
+            "type": "object",
+            "required": [
+              "user_id",
+              "full_name",
+              "user_type",
+              "is_account_owner"
+            ],
+            "properties": {
+              "user_id": {
+                "type": "integer"
+              },
+              "full_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "phone_number": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9*+]+$"
+              },
+              "merchant_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "account_number": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "user_type": {
+                "enum": [
+                  "person",
+                  "merchant",
+                  "agent",
+                  "bank",
+                  "service"
+                ]
+              },
+              "is_account_owner": {
+                "type": "boolean"
+              },
+              "created_at": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sms": {
+      "type": "object",
+      "required": [
+        "sms_id",
+        "body",
+        "sms_date",
+        "message_type",
+        "parse_status"
+      ],
+      "properties": {
+        "sms_id": {
+          "type": "integer"
+        },
+        "body": {
+          "type": "string"
+        },
+        "sms_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+        },
+        "date_sent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+        },
+        "service_center": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message_type": {
+          "type": "string"
+        },
+        "parse_status": {
+          "enum": [
+            "parsed",
+            "skipped",
+            "failed"
+          ]
+        }
+      }
+    },
+    "reversed_transaction": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "transaction_id",
+        "amount",
+        "status"
+      ],
+      "properties": {
+        "transaction_id": {
+          "type": "integer"
+        },
+        "mtn_tx_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "reversed"
+          ]
+        }
+      }
+    },
+    "logs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "log_id",
+          "event_type",
+          "log_level",
+          "message"
+        ],
+        "properties": {
+          "log_id": {
+            "type": "integer"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "log_level": {
+            "enum": [
+              "INFO",
+              "WARN",
+              "ERROR"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+          }
+        }
+      }
+    }
+  }
+}

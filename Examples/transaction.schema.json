@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "transaction.schema.json",
+  "title": "Transaction (flat)",
+  "description": "Row of the transactions table, with foreign keys as numbers",
+  "type": "object",
+  "required": [
+    "transaction_id",
+    "sms_id",
+    "category_id",
+    "amount",
+    "fee",
+    "currency",
+    "transaction_datetime",
+    "status"
+  ],
+  "properties": {
+    "transaction_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sms_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "mtn_tx_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 20
+    },
+    "category_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "amount": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "fee": {
+      "type": "number",
+      "minimum": 0
+    },
+    "balance_after": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "transaction_datetime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+      "description": "ISO 8601 date and time without timezone (same as MySQL DATETIME)"
+    },
+    "token": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 30
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "failed",
+        "reversed"
+      ]
+    },
+    "reversed_transaction_id": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false
+}

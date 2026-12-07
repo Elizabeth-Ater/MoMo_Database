@@ -1,0 +1,14 @@
+{
+  "transaction_id": 9,
+  "sms_id": 9,
+  "mtn_tx_ref": "14098463509",
+  "category_id": 7,
+  "amount": 20000.0,
+  "fee": 350.0,
+  "balance_after": 6400.0,
+  "currency": "RWF",
+  "transaction_datetime": "2024-05-26T02:10:27",
+  "token": null,
+  "status": "completed",
+  "reversed_transaction_id": null
+}
