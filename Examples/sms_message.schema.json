@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sms_message.schema.json",
+  "title": "SMS message",
+  "description": "Row of the sms_messages table (content_hash is computed by MySQL and not exported)",
+  "type": "object",
+  "required": [
+    "sms_id",
+    "body",
+    "sms_date",
+    "message_type",
+    "parse_status"
+  ],
+  "properties": {
+    "sms_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sms_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+      "description": "When the SMS was received (XML attribute date)"
+    },
+    "date_sent": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+      "description": "When the SMS was sent (XML attribute date_sent)"
+    },
+    "service_center": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 20
+    },
+    "message_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30
+    },
+    "parse_status": {
+      "enum": [
+        "parsed",
+        "skipped",
+        "failed"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

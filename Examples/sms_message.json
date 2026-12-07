@@ -1,0 +1,9 @@
+{
+  "sms_id": 9,
+  "body": "You Account Owner (*********036) have via agent: Agent Sophia (250790777777), withdrawn 20000 RWF from your mobile money account: 36521838 at 2024-05-26 02:10:27 and you can now collect your money in cash. Your new balance: 6400 RWF. Fee paid: 350 RWF. Message from agent: 1. Financial Transaction Id: 14098463509.",
+  "sms_date": "2024-05-26T02:10:34",
+  "date_sent": "2024-05-26T02:10:27",
+  "service_center": "+250788110381",
+  "message_type": "agent_withdrawal",
+  "parse_status": "parsed"
+}
