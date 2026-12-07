@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "transaction_id": 9,
+      "category_name": "agent_withdrawal",
+      "amount": 20000.0,
+      "fee": 350.0,
+      "status": "completed",
+      "transaction_datetime": "2024-05-26T02:10:27",
+      "sender_name": "Account Owner",
+      "receiver_name": "Agent Sophia"
+    },
+    {
+      "transaction_id": 10,
+      "category_name": "payment",
+      "amount": 3000.0,
+      "fee": 0.0,
+      "status": "reversed",
+      "transaction_datetime": "2024-07-20T21:10:00",
+      "sender_name": "Account Owner",
+      "receiver_name": "Mediatrice UWAYISENGA"
+    },
+    {
+      "transaction_id": 11,
+      "category_name": "reversal",
+      "amount": 3000.0,
+      "fee": 0.0,
+      "status": "completed",
+      "transaction_datetime": "2024-07-20T21:24:04",
+      "sender_name": "Mediatrice UWAYISENGA",
+      "receiver_name": "Account Owner"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "page_size": 3,
+    "total_items": 13,
+    "total_pages": 5
+  }
+}
