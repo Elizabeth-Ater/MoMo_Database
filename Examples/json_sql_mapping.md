@@ -86,21 +86,14 @@ In JSON it becomes the `participants` array. Each item has the `role` and the ne
 - **Sensitive data:** phone numbers in the SMS are partly masked (`*********013`). We keep them as they are.
 - **`created_at` in log examples** is only an illustration. In the database it is the time the row was inserted.
 
-## 6. How to check the JSON files
-
-Run `python validate_json.py` in the `examples` folder (needs `pip install jsonschema`).
-It checks that all 8 examples pass their schema, and that 8 deliberately broken examples
-(wrong status, negative amount, amount as text, small-letter currency, missing field,
-wrong user type, bad phone number, unknown field) are rejected.
-
-## 7. API response examples
+## 6. API response examples
 
 `transactions_list_response.json` shows what an API would return for a list of transactions:
 a `data` array (one short summary per transaction, from the view `v_transaction_details`)
 and a `pagination` object. `transaction_full_*.json` show the response for one transaction with all its related data.
 No API exists yet in Week 2. The files only show the shape of the data.
 
-## 8. SQL used to build the nested transaction (idea)
+## 7. SQL used to build the nested transaction (idea)
 
 ```sql
 SELECT t.*, c.category_name, c.direction, c.description,

@@ -1,0 +1,71 @@
+{
+  "transaction_id": 11,
+  "mtn_tx_ref": null,
+  "amount": 3000.0,
+  "fee": 0.0,
+  "balance_after": null,
+  "currency": "RWF",
+  "transaction_datetime": "2024-07-20T21:24:04",
+  "token": null,
+  "status": "completed",
+  "category": {
+    "category_id": 10,
+    "category_name": "reversal",
+    "direction": "in",
+    "description": "Money returned after a reversed transaction"
+  },
+  "participants": [
+    {
+      "participant_id": 21,
+      "role": "sender",
+      "user": {
+        "user_id": 10,
+        "full_name": "Mediatrice UWAYISENGA",
+        "phone_number": "250788658286",
+        "merchant_code": null,
+        "account_number": null,
+        "user_type": "person",
+        "is_account_owner": false,
+        "created_at": "2024-05-10T16:30:00"
+      }
+    },
+    {
+      "participant_id": 22,
+      "role": "receiver",
+      "user": {
+        "user_id": 1,
+        "full_name": "Account Owner",
+        "phone_number": null,
+        "merchant_code": null,
+        "account_number": "36521838",
+        "user_type": "person",
+        "is_account_owner": true,
+        "created_at": "2024-05-10T16:30:00"
+      }
+    }
+  ],
+  "sms": {
+    "sms_id": 13,
+    "body": "A reversal has been initiated for your transaction to Mediatrice UWAYISENGA (250788658286) with 3000 RWF.",
+    "sms_date": "2024-07-20T21:24:12",
+    "date_sent": "2024-07-20T21:24:04",
+    "service_center": "+250788110383",
+    "message_type": "reversal",
+    "parse_status": "parsed"
+  },
+  "reversed_transaction": {
+    "transaction_id": 10,
+    "mtn_tx_ref": "90000000001",
+    "amount": 3000.0,
+    "status": "reversed"
+  },
+  "logs": [
+    {
+      "log_id": 5,
+      "event_type": "REVERSAL_MATCHED",
+      "log_level": "INFO",
+      "message": "Reversal linked to transaction 10 by name, phone and amount",
+      "created_at": "2024-11-01T10:00:00"
+    }
+  ]
+}
