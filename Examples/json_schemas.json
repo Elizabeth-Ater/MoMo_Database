@@ -1,0 +1,1151 @@
+{
+  "_info": {
+    "project": "MoMo SMS Data Processing System - Week 2",
+    "database": "momo_sms_db (MySQL 8.0)",
+    "source_data": "modified_sms_v2.xml, loaded by database/database_setup.sql",
+    "date_format": "ISO 8601 without timezone (YYYY-MM-DDTHH:MM:SS)",
+    "sections": [
+      "entities",
+      "complete_transaction",
+      "api_response_examples",
+      "sql_to_json_mapping",
+      "serialization_notes",
+      "schemas"
+    ],
+    "note": "This is the combined deliverable. The individual example files, *.schema.json files, json_sql_mapping.md in this folder are the separate versions it was built from."
+  },
+  "entities": {
+    "user": {
+      "sql_table": "users",
+      "description": "A person, merchant, agent, bank or service that appears in an SMS. Example: Jane Smith, a sender of money.",
+      "example": {
+        "user_id": 2,
+        "full_name": "Jane Smith",
+        "phone_number": "*********013",
+        "merchant_code": null,
+        "account_number": null,
+        "user_type": "person",
+        "is_account_owner": false,
+        "created_at": "2024-05-10T16:30:00"
+      },
+      "schema_ref": "schemas.user",
+      "notes": "phone_number can be masked (*********013) and can be null. owner_marker (helper column) is not exported."
+    },
+    "transaction_category": {
+      "sql_table": "transaction_categories",
+      "description": "A type of transaction (lookup table). Example: agent_withdrawal.",
+      "example": {
+        "category_id": 7,
+        "category_name": "agent_withdrawal",
+        "direction": "out",
+        "description": "Cash withdrawal through an agent"
+      },
+      "schema_ref": "schemas.transaction_category",
+      "notes": "direction tells if money goes in or out of the owner account."
+    },
+    "sms_message": {
+      "sql_table": "sms_messages",
+      "description": "One raw SMS read from modified_sms_v2.xml.",
+      "example": {
+        "sms_id": 9,
+        "body": "You Account Owner (*********036) have via agent: Agent Sophia (250790777777), withdrawn 20000 RWF from your mobile money account: 36521838 at 2024-05-26 02:10:27 and you can now collect your money in cash. Your new balance: 6400 RWF. Fee paid: 350 RWF. Message from agent: 1. Financial Transaction Id: 14098463509.",
+        "sms_date": "2024-05-26T02:10:34",
+        "date_sent": "2024-05-26T02:10:27",
+        "service_center": "+250788110381",
+        "message_type": "agent_withdrawal",
+        "parse_status": "parsed"
+      },
+      "schema_ref": "schemas.sms_message",
+      "notes": "content_hash (computed by MySQL) is not exported. XML attributes date and date_sent become sms_date and date_sent."
+    },
+    "transaction": {
+      "sql_table": "transactions",
+      "description": "Flat row of one money movement. Foreign keys stay as numbers.",
+      "example": {
+        "transaction_id": 9,
+        "sms_id": 9,
+        "mtn_tx_ref": "14098463509",
+        "category_id": 7,
+        "amount": 20000.0,
+        "fee": 350.0,
+        "balance_after": 6400.0,
+        "currency": "RWF",
+        "transaction_datetime": "2024-05-26T02:10:27",
+        "token": null,
+        "status": "completed",
+        "reversed_transaction_id": null
+      },
+      "schema_ref": "schemas.transaction",
+      "notes": "sms_id, category_id and reversed_transaction_id are foreign keys. token and reversed_transaction_id are null when not used."
+    },
+    "transaction_participant": {
+      "sql_table": "transaction_participants",
+      "description": "Junction table row: one user in one transaction with a role. It resolves the many-to-many link between users and transactions.",
+      "example": {
+        "participant_id": 18,
+        "transaction_id": 9,
+        "user_id": 6,
+        "role": "agent"
+      },
+      "schema_ref": "schemas.transaction_participant",
+      "notes": "In the nested JSON this table becomes the participants array."
+    },
+    "system_log": {
+      "sql_table": "system_logs",
+      "description": "One processing event of the SMS parser.",
+      "example": {
+        "log_id": 4,
+        "sms_id": 9,
+        "transaction_id": 9,
+        "event_type": "AGENT_WITHDRAWAL",
+        "log_level": "INFO",
+        "message": "Withdrawal through Agent Sophia parsed with fee 350 RWF",
+        "created_at": "2024-11-01T10:00:00"
+      },
+      "schema_ref": "schemas.system_log",
+      "notes": "transaction_id is null when the SMS did not create a transaction (for example an OTP message)."
+    }
+  },
+  "complete_transaction": {
+    "description": "A complete transaction with all related data nested: category, participants (each with its user), sms, reversed_transaction and logs.",
+    "schema_ref": "schemas.transaction_full",
+    "agent_withdrawal": {
+      "transaction_id": 9,
+      "mtn_tx_ref": "14098463509",
+      "amount": 20000.0,
+      "fee": 350.0,
+      "balance_after": 6400.0,
+      "currency": "RWF",
+      "transaction_datetime": "2024-05-26T02:10:27",
+      "token": null,
+      "status": "completed",
+      "category": {
+        "category_id": 7,
+        "category_name": "agent_withdrawal",
+        "direction": "out",
+        "description": "Cash withdrawal through an agent"
+      },
+      "participants": [
+        {
+          "participant_id": 17,
+          "role": "sender",
+          "user": {
+            "user_id": 1,
+            "full_name": "Account Owner",
+            "phone_number": null,
+            "merchant_code": null,
+            "account_number": "36521838",
+            "user_type": "person",
+            "is_account_owner": true,
+            "created_at": "2024-05-10T16:30:00"
+          }
+        },
+        {
+          "participant_id": 18,
+          "role": "agent",
+          "user": {
+            "user_id": 6,
+            "full_name": "Agent Sophia",
+            "phone_number": "250790777777",
+            "merchant_code": null,
+            "account_number": null,
+            "user_type": "agent",
+            "is_account_owner": false,
+            "created_at": "2024-05-10T16:30:00"
+          }
+        }
+      ],
+      "sms": {
+        "sms_id": 9,
+        "body": "You Account Owner (*********036) have via agent: Agent Sophia (250790777777), withdrawn 20000 RWF from your mobile money account: 36521838 at 2024-05-26 02:10:27 and you can now collect your money in cash. Your new balance: 6400 RWF. Fee paid: 350 RWF. Message from agent: 1. Financial Transaction Id: 14098463509.",
+        "sms_date": "2024-05-26T02:10:34",
+        "date_sent": "2024-05-26T02:10:27",
+        "service_center": "+250788110381",
+        "message_type": "agent_withdrawal",
+        "parse_status": "parsed"
+      },
+      "reversed_transaction": null,
+      "logs": [
+        {
+          "log_id": 4,
+          "event_type": "AGENT_WITHDRAWAL",
+          "log_level": "INFO",
+          "message": "Withdrawal through Agent Sophia parsed with fee 350 RWF",
+          "created_at": "2024-11-01T10:00:00"
+        }
+      ]
+    },
+    "reversal": {
+      "transaction_id": 11,
+      "mtn_tx_ref": null,
+      "amount": 3000.0,
+      "fee": 0.0,
+      "balance_after": null,
+      "currency": "RWF",
+      "transaction_datetime": "2024-07-20T21:24:04",
+      "token": null,
+      "status": "completed",
+      "category": {
+        "category_id": 10,
+        "category_name": "reversal",
+        "direction": "in",
+        "description": "Money returned after a reversed transaction"
+      },
+      "participants": [
+        {
+          "participant_id": 21,
+          "role": "sender",
+          "user": {
+            "user_id": 10,
+            "full_name": "Mediatrice UWAYISENGA",
+            "phone_number": "250788658286",
+            "merchant_code": null,
+            "account_number": null,
+            "user_type": "person",
+            "is_account_owner": false,
+            "created_at": "2024-05-10T16:30:00"
+          }
+        },
+        {
+          "participant_id": 22,
+          "role": "receiver",
+          "user": {
+            "user_id": 1,
+            "full_name": "Account Owner",
+            "phone_number": null,
+            "merchant_code": null,
+            "account_number": "36521838",
+            "user_type": "person",
+            "is_account_owner": true,
+            "created_at": "2024-05-10T16:30:00"
+          }
+        }
+      ],
+      "sms": {
+        "sms_id": 13,
+        "body": "A reversal has been initiated for your transaction to Mediatrice UWAYISENGA (250788658286) with 3000 RWF.",
+        "sms_date": "2024-07-20T21:24:12",
+        "date_sent": "2024-07-20T21:24:04",
+        "service_center": "+250788110383",
+        "message_type": "reversal",
+        "parse_status": "parsed"
+      },
+      "reversed_transaction": {
+        "transaction_id": 10,
+        "mtn_tx_ref": "90000000001",
+        "amount": 3000.0,
+        "status": "reversed"
+      },
+      "logs": [
+        {
+          "log_id": 5,
+          "event_type": "REVERSAL_MATCHED",
+          "log_level": "INFO",
+          "message": "Reversal linked to transaction 10 by name, phone and amount",
+          "created_at": "2024-11-01T10:00:00"
+        }
+      ]
+    }
+  },
+  "api_response_examples": {
+    "transactions_list": {
+      "description": "List response built from the view v_transaction_details, with pagination.",
+      "response": {
+        "data": [
+          {
+            "transaction_id": 9,
+            "category_name": "agent_withdrawal",
+            "amount": 20000.0,
+            "fee": 350.0,
+            "status": "completed",
+            "transaction_datetime": "2024-05-26T02:10:27",
+            "sender_name": "Account Owner",
+            "receiver_name": "Agent Sophia"
+          },
+          {
+            "transaction_id": 10,
+            "category_name": "payment",
+            "amount": 3000.0,
+            "fee": 0.0,
+            "status": "reversed",
+            "transaction_datetime": "2024-07-20T21:10:00",
+            "sender_name": "Account Owner",
+            "receiver_name": "Mediatrice UWAYISENGA"
+          },
+          {
+            "transaction_id": 11,
+            "category_name": "reversal",
+            "amount": 3000.0,
+            "fee": 0.0,
+            "status": "completed",
+            "transaction_datetime": "2024-07-20T21:24:04",
+            "sender_name": "Mediatrice UWAYISENGA",
+            "receiver_name": "Account Owner"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "page_size": 3,
+          "total_items": 13,
+          "total_pages": 5
+        }
+      }
+    },
+    "single_transaction": {
+      "description": "Response for one transaction with all related data (transaction 9).",
+      "response": {
+        "status": "success",
+        "data": {
+          "transaction_id": 9,
+          "mtn_tx_ref": "14098463509",
+          "amount": 20000.0,
+          "fee": 350.0,
+          "balance_after": 6400.0,
+          "currency": "RWF",
+          "transaction_datetime": "2024-05-26T02:10:27",
+          "token": null,
+          "status": "completed",
+          "category": {
+            "category_id": 7,
+            "category_name": "agent_withdrawal",
+            "direction": "out",
+            "description": "Cash withdrawal through an agent"
+          },
+          "participants": [
+            {
+              "participant_id": 17,
+              "role": "sender",
+              "user": {
+                "user_id": 1,
+                "full_name": "Account Owner",
+                "phone_number": null,
+                "merchant_code": null,
+                "account_number": "36521838",
+                "user_type": "person",
+                "is_account_owner": true,
+                "created_at": "2024-05-10T16:30:00"
+              }
+            },
+            {
+              "participant_id": 18,
+              "role": "agent",
+              "user": {
+                "user_id": 6,
+                "full_name": "Agent Sophia",
+                "phone_number": "250790777777",
+                "merchant_code": null,
+                "account_number": null,
+                "user_type": "agent",
+                "is_account_owner": false,
+                "created_at": "2024-05-10T16:30:00"
+              }
+            }
+          ],
+          "sms": {
+            "sms_id": 9,
+            "body": "You Account Owner (*********036) have via agent: Agent Sophia (250790777777), withdrawn 20000 RWF from your mobile money account: 36521838 at 2024-05-26 02:10:27 and you can now collect your money in cash. Your new balance: 6400 RWF. Fee paid: 350 RWF. Message from agent: 1. Financial Transaction Id: 14098463509.",
+            "sms_date": "2024-05-26T02:10:34",
+            "date_sent": "2024-05-26T02:10:27",
+            "service_center": "+250788110381",
+            "message_type": "agent_withdrawal",
+            "parse_status": "parsed"
+          },
+          "reversed_transaction": null,
+          "logs": [
+            {
+              "log_id": 4,
+              "event_type": "AGENT_WITHDRAWAL",
+              "log_level": "INFO",
+              "message": "Withdrawal through Agent Sophia parsed with fee 350 RWF",
+              "created_at": "2024-11-01T10:00:00"
+            }
+          ]
+        }
+      }
+    },
+    "error_example": {
+      "description": "What an API could return when a transaction does not exist.",
+      "response": {
+        "status": "error",
+        "error": {
+          "code": 404,
+          "message": "Transaction 999 not found"
+        }
+      }
+    },
+    "note": "No API exists yet in Week 2. These examples only show the shape of the data."
+  },
+  "sql_to_json_mapping": {
+    "naming_rule": "JSON field names are identical to SQL column names (snake_case).",
+    "tables": {
+      "users": {
+        "json_example": "entities.user",
+        "exported": "all columns except owner_marker",
+        "not_exported": [
+          "owner_marker"
+        ]
+      },
+      "transaction_categories": {
+        "json_example": "entities.transaction_category",
+        "exported": "all columns",
+        "not_exported": []
+      },
+      "sms_messages": {
+        "json_example": "entities.sms_message",
+        "exported": "all columns except content_hash",
+        "not_exported": [
+          "content_hash"
+        ]
+      },
+      "transactions": {
+        "json_example": "entities.transaction (flat) and complete_transaction (nested)",
+        "exported": "all columns",
+        "not_exported": []
+      },
+      "transaction_participants": {
+        "json_example": "entities.transaction_participant (flat) and complete_transaction.participants (nested)",
+        "exported": "all columns",
+        "not_exported": []
+      },
+      "system_logs": {
+        "json_example": "entities.system_log (flat) and complete_transaction.logs (nested)",
+        "exported": "all columns",
+        "not_exported": []
+      },
+      "view v_transaction_details": {
+        "json_example": "api_response_examples.transactions_list",
+        "exported": "transaction summary with category_name, sender_name, receiver_name",
+        "not_exported": []
+      }
+    },
+    "relationships": [
+      {
+        "sql": "transactions N:1 transaction_categories (category_id)",
+        "json": "object 'category' nested in the transaction",
+        "how": "JOIN on transactions.category_id"
+      },
+      {
+        "sql": "transactions 1:0..1 sms_messages (sms_id)",
+        "json": "object 'sms' nested in the transaction",
+        "how": "JOIN on transactions.sms_id"
+      },
+      {
+        "sql": "transactions M:N users via transaction_participants",
+        "json": "array 'participants', each item = {participant_id, role, user:{...}}",
+        "how": "JOIN transaction_participants then users"
+      },
+      {
+        "sql": "transactions 1:N system_logs (transaction_id)",
+        "json": "array 'logs'",
+        "how": "rows of system_logs with the same transaction_id"
+      },
+      {
+        "sql": "transactions self-reference (reversed_transaction_id)",
+        "json": "object 'reversed_transaction' (short summary) or null",
+        "how": "self JOIN on reversed_transaction_id; only transaction_id, mtn_tx_ref, amount and status are kept to avoid endless nesting"
+      }
+    ],
+    "foreign_keys_in_nested_json": "sms_id, category_id and user_id do not appear as separate fields in the nested transaction. The related object is nested instead and contains its own id.",
+    "nested_query_idea": "SELECT t.*, c.category_name, c.direction, c.description, p.participant_id, p.role, u.* FROM transactions t JOIN transaction_categories c ON c.category_id = t.category_id JOIN transaction_participants p ON p.transaction_id = t.transaction_id JOIN users u ON u.user_id = p.user_id WHERE t.transaction_id = 9;  -- the application groups the rows of p and u into the participants array"
+  },
+  "serialization_notes": {
+    "type_rules": [
+      {
+        "mysql": "INT, BIGINT",
+        "json": "number (integer)",
+        "example": "\"transaction_id\": 9"
+      },
+      {
+        "mysql": "DECIMAL(12,2)",
+        "json": "number",
+        "example": "\"amount\": 20000.0"
+      },
+      {
+        "mysql": "VARCHAR, CHAR, TEXT",
+        "json": "string",
+        "example": "\"currency\": \"RWF\""
+      },
+      {
+        "mysql": "ENUM",
+        "json": "string (one of the allowed values)",
+        "example": "\"status\": \"completed\""
+      },
+      {
+        "mysql": "BOOLEAN",
+        "json": "true / false",
+        "example": "\"is_account_owner\": true"
+      },
+      {
+        "mysql": "DATETIME",
+        "json": "ISO 8601 string without timezone",
+        "example": "\"sms_date\": \"2024-05-26T02:10:34\""
+      },
+      {
+        "mysql": "NULL",
+        "json": "null",
+        "example": "\"token\": null"
+      }
+    ],
+    "sql_rule_to_json_schema_rule": [
+      {
+        "sql": "NOT NULL",
+        "json": "field is in required and its type has no null"
+      },
+      {
+        "sql": "NULL allowed",
+        "json": "type is [\"string\", \"null\"] (or number, integer)"
+      },
+      {
+        "sql": "VARCHAR(n)",
+        "json": "maxLength: n"
+      },
+      {
+        "sql": "ENUM(...)",
+        "json": "enum with the same values"
+      },
+      {
+        "sql": "CHECK (amount > 0)",
+        "json": "exclusiveMinimum: 0"
+      },
+      {
+        "sql": "CHECK (fee >= 0)",
+        "json": "minimum: 0"
+      },
+      {
+        "sql": "CHECK currency = 3 capital letters",
+        "json": "pattern ^[A-Z]{3}$"
+      },
+      {
+        "sql": "CHECK phone format",
+        "json": "pattern ^[0-9*+]+$"
+      },
+      {
+        "sql": "unknown column",
+        "json": "additionalProperties: false rejects it"
+      }
+    ],
+    "design_choices": [
+      "Money is serialized as a JSON number for readability. Some payment APIs use strings to avoid rounding problems.",
+      "Dates have no timezone because MySQL DATETIME has none.",
+      "Phone numbers are partly masked in the SMS (*********013) and are kept as they are.",
+      "created_at values in the log and user examples are illustrations; in the database they are the insert time."
+    ]
+  },
+  "schemas": {
+    "user": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "user.schema.json",
+      "title": "User",
+      "description": "Row of the users table",
+      "type": "object",
+      "required": [
+        "user_id",
+        "full_name",
+        "user_type",
+        "is_account_owner"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "full_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20,
+          "pattern": "^[0-9*+]+$",
+          "description": "May be masked, e.g. *********013"
+        },
+        "merchant_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        },
+        "account_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        },
+        "user_type": {
+          "enum": [
+            "person",
+            "merchant",
+            "agent",
+            "bank",
+            "service"
+          ]
+        },
+        "is_account_owner": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+          "description": "ISO 8601 date and time without timezone (same as MySQL DATETIME)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "transaction_category": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "transaction_category.schema.json",
+      "title": "Transaction category",
+      "description": "Row of the transaction_categories table",
+      "type": "object",
+      "required": [
+        "category_id",
+        "category_name",
+        "direction"
+      ],
+      "properties": {
+        "category_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "category_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "direction": {
+          "enum": [
+            "in",
+            "out"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255
+        }
+      },
+      "additionalProperties": false
+    },
+    "sms_message": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "sms_message.schema.json",
+      "title": "SMS message",
+      "description": "Row of the sms_messages table (content_hash is computed by MySQL and not exported)",
+      "type": "object",
+      "required": [
+        "sms_id",
+        "body",
+        "sms_date",
+        "message_type",
+        "parse_status"
+      ],
+      "properties": {
+        "sms_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sms_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+          "description": "When the SMS was received (XML attribute date)"
+        },
+        "date_sent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+          "description": "When the SMS was sent (XML attribute date_sent)"
+        },
+        "service_center": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        },
+        "message_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "parse_status": {
+          "enum": [
+            "parsed",
+            "skipped",
+            "failed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "transaction": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "transaction.schema.json",
+      "title": "Transaction (flat)",
+      "description": "Row of the transactions table, with foreign keys as numbers",
+      "type": "object",
+      "required": [
+        "transaction_id",
+        "sms_id",
+        "category_id",
+        "amount",
+        "fee",
+        "currency",
+        "transaction_datetime",
+        "status"
+      ],
+      "properties": {
+        "transaction_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sms_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mtn_tx_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        },
+        "category_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "fee": {
+          "type": "number",
+          "minimum": 0
+        },
+        "balance_after": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "transaction_datetime": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+          "description": "ISO 8601 date and time without timezone (same as MySQL DATETIME)"
+        },
+        "token": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 30
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "reversed"
+          ]
+        },
+        "reversed_transaction_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "transaction_participant": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "transaction_participant.schema.json",
+      "title": "Transaction participant",
+      "description": "Row of the junction table transaction_participants",
+      "type": "object",
+      "required": [
+        "participant_id",
+        "transaction_id",
+        "user_id",
+        "role"
+      ],
+      "properties": {
+        "participant_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "transaction_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "user_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "role": {
+          "enum": [
+            "sender",
+            "receiver",
+            "agent",
+            "merchant",
+            "bank"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "system_log": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "system_log.schema.json",
+      "title": "System log",
+      "description": "Row of the system_logs table",
+      "type": "object",
+      "required": [
+        "log_id",
+        "sms_id",
+        "event_type",
+        "log_level",
+        "message"
+      ],
+      "properties": {
+        "log_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sms_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "transaction_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "event_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "log_level": {
+          "enum": [
+            "INFO",
+            "WARN",
+            "ERROR"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+          "description": "ISO 8601 date and time without timezone (same as MySQL DATETIME)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "transaction_full": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "transaction_full.schema.json",
+      "title": "Full transaction",
+      "type": "object",
+      "required": [
+        "transaction_id",
+        "amount",
+        "fee",
+        "currency",
+        "transaction_datetime",
+        "status",
+        "category",
+        "participants",
+        "sms"
+      ],
+      "properties": {
+        "transaction_id": {
+          "type": "integer"
+        },
+        "mtn_tx_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "fee": {
+          "type": "number",
+          "minimum": 0
+        },
+        "balance_after": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "transaction_datetime": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+        },
+        "token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "reversed"
+          ]
+        },
+        "category": {
+          "type": "object",
+          "required": [
+            "category_id",
+            "category_name",
+            "direction"
+          ],
+          "properties": {
+            "category_id": {
+              "type": "integer"
+            },
+            "category_name": {
+              "type": "string"
+            },
+            "direction": {
+              "enum": [
+                "in",
+                "out"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "participants": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "participant_id",
+              "role",
+              "user"
+            ],
+            "properties": {
+              "participant_id": {
+                "type": "integer"
+              },
+              "role": {
+                "enum": [
+                  "sender",
+                  "receiver",
+                  "agent",
+                  "merchant",
+                  "bank"
+                ]
+              },
+              "user": {
+                "type": "object",
+                "required": [
+                  "user_id",
+                  "full_name",
+                  "user_type",
+                  "is_account_owner"
+                ],
+                "properties": {
+                  "user_id": {
+                    "type": "integer"
+                  },
+                  "full_name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "phone_number": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9*+]+$"
+                  },
+                  "merchant_code": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "account_number": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "user_type": {
+                    "enum": [
+                      "person",
+                      "merchant",
+                      "agent",
+                      "bank",
+                      "service"
+                    ]
+                  },
+                  "is_account_owner": {
+                    "type": "boolean"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sms": {
+          "type": "object",
+          "required": [
+            "sms_id",
+            "body",
+            "sms_date",
+            "message_type",
+            "parse_status"
+          ],
+          "properties": {
+            "sms_id": {
+              "type": "integer"
+            },
+            "body": {
+              "type": "string"
+            },
+            "sms_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+            },
+            "date_sent": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+            },
+            "service_center": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "message_type": {
+              "type": "string"
+            },
+            "parse_status": {
+              "enum": [
+                "parsed",
+                "skipped",
+                "failed"
+              ]
+            }
+          }
+        },
+        "reversed_transaction": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "transaction_id",
+            "amount",
+            "status"
+          ],
+          "properties": {
+            "transaction_id": {
+              "type": "integer"
+            },
+            "mtn_tx_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "amount": {
+              "type": "number"
+            },
+            "status": {
+              "enum": [
+                "completed",
+                "failed",
+                "reversed"
+              ]
+            }
+          }
+        },
+        "logs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "log_id",
+              "event_type",
+              "log_level",
+              "message"
+            ],
+            "properties": {
+              "log_id": {
+                "type": "integer"
+              },
+              "event_type": {
+                "type": "string"
+              },
+              "log_level": {
+                "enum": [
+                  "INFO",
+                  "WARN",
+                  "ERROR"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
