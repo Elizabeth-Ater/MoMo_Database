@@ -1,0 +1,9 @@
+{
+  "log_id": 4,
+  "sms_id": 9,
+  "transaction_id": 9,
+  "event_type": "AGENT_WITHDRAWAL",
+  "log_level": "INFO",
+  "message": "Withdrawal through Agent Sophia parsed with fee 350 RWF",
+  "created_at": "2024-11-01T10:00:00"
+}
