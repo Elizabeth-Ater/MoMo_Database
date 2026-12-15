@@ -59,14 +59,24 @@ WHERE t.transaction_id IS NULL;
 -- R6: business rule check - must return ZERO rows
 SELECT * FROM v_incomplete_transactions;
 
+--R7: top 5 users who received the most money (excluding account owner)
+SELECT u.full_name, u.user_type, COUNT(*) AS nb_transactions, SUM(t.amount) AS total_amount
+FROM transaction_participants p
+JOIN users u ON u.user_id = p.user_id
+JOIN transactions t ON t.transaction_id = p.transaction_id
+WHERE u.is_account_owner = FALSE AND t.status = 'completed'
+GROUP BY u.user_id, u.full_name, u.user_type
+ORDER BY total_amount DESC LIMIT 5;
+
+
 -- ---------- UPDATE ----------
 -- U1: mark a transaction as reversed
 UPDATE transactions SET status = 'reversed' WHERE transaction_id = @new_tx;
 SELECT transaction_id, status FROM transactions WHERE transaction_id = @new_tx;
 
--- U2: fix a user type
-UPDATE users SET user_type = 'merchant' WHERE full_name = 'ESICIA LTD';
-SELECT user_id, full_name, user_type FROM users WHERE full_name = 'ESICIA LTD';
+-- U2: add the missing merchant code of a merchant
+UPDATE users SET merchant_code = '99999' WHERE full_name = 'ESICIA LTD';
+SELECT user_id, full_name, user_type, merchant_code FROM users WHERE full_name = 'ESICIA LTD';
 
 -- ---------- DELETE ----------
 -- D1: delete a log row
