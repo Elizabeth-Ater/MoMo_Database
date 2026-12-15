@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-MoMo DSA detailed work through
-=======
 # MoMo SMS Data Processing System - Database
 
 Database design and implementation (Week 2) for a system that reads mobile money (MoMo) SMS messages from an XML export, extracts the transactions, and stores them in MySQL. JSON examples show how the data is returned by an API.
@@ -9,13 +6,13 @@ Database design and implementation (Week 2) for a system that reads mobile money
 
 | Folder | Content |
 |---|---|
-| `Database/` | `database_setup.sql` (tables, constraints, indexes, triggers, views, sample data) and `crud_tests.sql` (CRUD tests and rule tests) |
-| `Docs/` | ERD diagram, design document (PDF) and AI usage log |
-| `Examples/` | JSON examples, JSON schemas and the SQL to JSON mapping (`json_sql_mapping.md`) |
+| `database/` | `database_setup.sql` (tables, constraints, indexes, triggers, views, sample data) and `crud_tests.sql` (CRUD tests and rule tests) |
+| `docs/` | ERD diagram and AI usage log |
+| `examples/` | JSON examples, JSON schemas and the SQL to JSON mapping (`json_sql_mapping.md`) |
 
 ## Database design
 
-![ERD](Docs/ERD%20Diagram.jpeg)
+![ERD](docs/erd_diagram.jpeg)
 
 The database `momo_sms_db` has **6 tables**:
 
@@ -52,23 +49,21 @@ The database `momo_sms_db` has **6 tables**:
 Requires MySQL 8.0 or newer.
 
 ```bash
-mysql -u root -p < Database/database_setup.sql   # creates momo_sms_db and loads the sample data
-mysql -u root -p < Database/crud_tests.sql       # runs CRUD tests and the rule tests
+mysql -u root -p < database/database_setup.sql   # creates momo_sms_db and loads the sample data
+mysql -u root -p < database/crud_tests.sql       # runs CRUD tests and the rule tests
 ```
 
 In `crud_tests.sql` the statements named `E1` to `E10` must fail. Each error proves that a rule works.
 
 ## JSON modeling
 
-`Examples/` contains one example and one JSON schema for each entity, a complete nested transaction (`transaction_full_withdrawal.json`, `transaction_full_reversal.json`) with its category, SMS, participants with their user details and logs, and an API list response (`transactions_list_response.json`). All JSON field names equal the SQL column names. See [Examples/json_sql_mapping.md](Examples/json_sql_mapping.md) for the type rules and the table to JSON mapping.
+`examples/` contains one example and one JSON schema for each entity, a complete nested transaction (`transaction_full_withdrawal.json`, `transaction_full_reversal.json`) with its category, SMS, participants with their user details and logs, and an API list response (`transactions_list_response.json`). All JSON field names equal the SQL column names. See [examples/json_sql_mapping.md](examples/json_sql_mapping.md) for the type rules and the table to JSON mapping.
 
 ## Documentation
 
-- ERD: `Docs/ERD Diagram.jpeg`
-- Design document (ERD, rationale, data dictionary, sample queries, security rules): `Docs/Database Design Document.pdf`
-- AI usage log: `Docs/AI Usage Log.pdf`
+- ERD: `docs/erd_diagram.jpeg`
+- AI usage log: `docs/AI Usage Log.pdf`
 
 ## Team
 
 Contributions are visible in the commit history. The team participation sheet and the Scrum board are submitted separately.
->>>>>>> 1d9d774b1c1e744e1dcd8d1dc6556fbc86fe1851
