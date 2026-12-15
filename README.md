@@ -64,6 +64,8 @@ In `crud_tests.sql` the statements named `E1` to `E10` must fail. Each error pro
 - ERD: `docs/erd_diagram.jpeg`
 - AI usage log: `docs/AI Usage Log.pdf`
 
-## Team
+## Team Group E
+
 
 Contributions are visible in the commit history. The team participation sheet and the Scrum board are submitted separately.
+>>>>>>> 1d9d774b1c1e744e1dcd8d1dc6556fbc86fe1851
