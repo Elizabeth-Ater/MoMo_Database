@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-MoMo DSA detailed work through
-=======
 # MoMo SMS Data Processing System - Database
 
 Database design and implementation (Week 2) for a system that reads mobile money (MoMo) SMS messages from an XML export, extracts the transactions, and stores them in MySQL. JSON examples show how the data is returned by an API.
